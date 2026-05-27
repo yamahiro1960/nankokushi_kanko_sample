@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>南国市観光協会 - リアルと仮想が交差する次世代観光</title>
+    <style>
+        /* ベーススタイル */
+        :root {
+            --primary-color: #0056b3;
+            --secondary-color: #f0a500;
+            --bg-light: #f8f9fa;
+            --text-dark: #333;
+        }
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            margin: 0;
+            padding: 0;
+            color: var(--text-dark);
+            background-color: var(--bg-light);
+            line-height: 1.6;
+        }
+        h1, h2, h3 {
+            margin-top: 0;
+        }
+        a {
+            text-decoration: none;
+            color: var(--primary-color);
+        }
+        
+        /* ヘッダー */
+        header {
+            background-color: #fff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+            box-sizing: border-box;
+        }
+        header .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        nav ul {
+            list-style: none;
+            display: flex;
+            margin: 0;
+            padding: 0;
+        }
+        nav ul li {
+            margin-left: 20px;
+        }
+        nav ul li a {
+            font-weight: bold;
+            color: var(--text-dark);
+            transition: color 0.3s;
+        }
+        nav ul li a:hover {
+            color: var(--secondary-color);
+        }
+
+        /* ヒーローセクション（仮想空間デモ） */
+        .hero {
+            margin-top: 60px;
+            height: 80vh;
+            background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('https://images.unsplash.com/photo-1542051812871-755205546f40?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            text-align: center;
+            position: relative;
+        }
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
+        }
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+        }
+        .btn {
+            background-color: var(--secondary-color);
+            color: #fff;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+        .btn:hover {
+            transform: scale(1.05);
+            background-color: #d18d00;
+        }
+
+        /* セクション共通 */
+        section {
+            padding: 60px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .section-title {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 40px;
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--secondary-color);
+            display: inline-block;
+            padding-bottom: 10px;
+            position: relative;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        /* 駆動型周遊コース提案 */
+        .route-builder {
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .form-group select, .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        #routeResult {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #e9ecef;
+            border-radius: 5px;
+            display: none;
+        }
+        
+        /* お店発信リアルタイム情報（クーポン・動画） */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .card-img {
+            width: 100%;
+            height: 200px;
+            background-color: #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #777;
+        }
+        .card-body {
+            padding: 20px;
+        }
+        .card-title {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+        .coupon-badge {
+            background-color: #dc3545;
+            color: #fff;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-size: 0.8rem;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        /* AI歴史ガイド・WebVR */
+        .vr-section {
+            background: #2c3e50;
+            color: #fff;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+        }
+        .vr-screen {
+            width: 100%;
+            height: 400px;
+            background: #000;
+            margin: 20px 0;
+            border: 2px solid var(--secondary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        /* フッター */
+        footer {
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ヘッダー -->
+    <header>
+        <div class="logo">南国市観光協会 [次世代モックアップ]</div>
+        <nav>
+            <ul>
+                <li><a href="#vr-tour">WebVR体験</a></li>
+                <li><a href="#dynamic-route">周遊プラン自動生成</a></li>
+                <li><a href="#shop-updates">リアルタイム店舗情報</a></li>
+                <li><a href="#biz-tourism">企業・体験観光</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- ヒーローセクション -->
+    <div class="hero">
+        <h1>南国市を、仮想空間からリアルへ。</h1>
+        <p>AIガイドと巡る歴史、お店が直接発信する「今」の魅力。<br>Web上で体験して、実際の南国市へ出かけよう。</p>
+        <button class="btn" onclick="startVRExperience()">WebVRで南国市を覗く</button>
+    </div>
+
+    <!-- 駆動型周遊コース提案 -->
+    <section id="dynamic-route">
+        <h2 class="section-title">AI駆動型：あなただけの周遊コース作成</h2>
+        <div class="route-builder">
+            <p>滞在時間や興味に合わせて、AIがリアルタイムで最適な観光・グルメ・体験ルートを提案します。</p>
+            <div class="form-group">
+                <label for="time">滞在予定時間</label>
+                <select id="time">
+                    <option value="半日">半日（約4時間）</option>
+                    <option value="1日">1日（約8時間）</option>
+                    <option value="宿泊">1泊2日</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="interest">メインテーマ</label>
+                <select id="interest">
+                    <option value="歴史">長宗我部氏の歴史探索</option>
+                    <option value="グルメ">地元グルメ・直販所巡り</option>
+                    <option value="体験">ものづくり体験・企業見学</option>
+                </select>
+            </div>
+            <button class="btn" onclick="generateRoute()">コースを自動生成する</button>
+
+            <!-- 生成結果表示エリア -->
+            <div id="routeResult">
+                <h3 id="resultTitle"></h3>
+                <ul id="resultList"></ul>
+                <p>※こちらのルートデータはGoogle Maps等のナビアプリへ直接転送可能です。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- お店自身で更新できる情報エリア -->
+    <section id="shop-updates">
+        <h2 class="section-title">お店発信！リアルタイム情報＆クーポン</h2>
+        <p style="text-align: center; margin-bottom: 30px;">市内の店舗や施設が、自ら動画や最新イベント、限定クーポンを更新しています。</p>
+        
+        <div class="grid-container">
+            <!-- 店舗カード1 -->
+            <div class="card">
+                <div class="card-img">[AI動画生成プレースホルダー] 本日のカツオ入荷状況</div>
+                <div class="card-body">
+                    <span class="coupon-badge">Web限定 10%OFF</span>
+                    <h3 class="card-title">〇〇海鮮食堂</h3>
+                    <p>たった今、新鮮な魚が入荷しました！さばいている様子のAIショート動画を公開中。この画面提示で割引適用！</p>
+                    <button class="btn" style="padding: 10px 20px; font-size: 0.9rem;" onclick="alert('クーポンを取得しました！お店で提示してください。')">クーポンを取得・ECへ</button>
+                </div>
+            </div>
+            
+            <!-- 店舗カード2 -->
+            <div class="card">
+                <div class="card-img">[ライブ映像] 農園の収穫風景</div>
+                <div class="card-body">
+                    <span class="coupon-badge">体験予約受付中</span>
+                    <h3 class="card-title">南国フルーツ農園</h3>
+                    <p>今の季節はマンゴーが食べ頃です。バーチャル農園見学のあとは、実際の収穫体験をご予約ください。</p>
+                    <button class="btn" style="padding: 10px 20px; font-size: 0.9rem;">収穫体験を予約する</button>
+                </div>
+            </div>
+
+            <!-- 店舗カード3 -->
+            <div class="card">
+                <div class="card-img">[店舗更新画像] 新作スイーツ</div>
+                <div class="card-body">
+                    <span class="coupon-badge">本日限定 ドリンク無料</span>
+                    <h3 class="card-title">カフェ・ナンコク</h3>
+                    <p>地元産食材を使った新作スイーツが完成しました。お店のオーナー自ら、毎朝情報をアップロードしています。</p>
+                    <button class="btn" style="padding: 10px 20px; font-size: 0.9rem;">店舗へのルート案内</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AIガイド・WebVR歴史探索 -->
+    <section id="vr-tour">
+        <div class="vr-section">
+            <h2>歴史を歩く。AIコンシェルジュ＆WebVRガイド</h2>
+            <p>岡豊城跡などの歴史遺産を、かつての姿に復元した仮想空間としてWeb上で体験できます。<br>AIガイド（音声・アバター）が当時の歴史を解説します。</p>
+            <div class="vr-screen" id="vrScreen">
+                <p style="color: #888;">[WebVR 3D空間 / AIアバターレンダリング エリア]</p>
+                <div style="position: absolute; bottom: 20px; left: 20px; background: rgba(255,255,255,0.8); color: #000; padding: 10px; border-radius: 5px; text-align: left;">
+                    <strong>AIコンシェルジュ「長宗我部AI」:</strong><br>
+                    「ようこそ。ここはかつての岡豊城じゃ。画面をドラッグして周囲を見渡してみるがよい。」
+                </div>
+            </div>
+            <button class="btn" onclick="toggleVRGuide()">AI音声ガイドを再生 / 停止</button>
+        </div>
+    </section>
+
+    <!-- 企業観光・ショッピングサイト連携 -->
+    <section id="biz-tourism">
+        <h2 class="section-title">企業・体験観光からショッピングへ</h2>
+        <div style="text-align: center;">
+            <p>南国市が誇る「ものづくり」の現場をバーチャル見学。興味を持ったら実際の見学ツアーへ。<br>体験後は、シームレスに特産品オンラインショッピングサイトでお買い物が可能です。</p>
+            <button class="btn" style="margin-top: 20px; background-color: var(--primary-color);">南国市特産品公式オンラインショップへ</button>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 南国市観光協会 (Mockup Proposal). All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        // WebVR体験の開始シミュレーション
+        function startVRExperience() {
+            alert('WebVRモードを起動します。スマートフォンのジャイロセンサー、またはPCのマウスで視点を操作できます。（モックアップ）');
+            window.location.hash = '#vr-tour';
+        }
+
+        // 周遊コースの自動生成機能（駆動型のデモ）
+        function generateRoute() {
+            const time = document.getElementById('time').value;
+            const interest = document.getElementById('interest').value;
+            const resultArea = document.getElementById('routeResult');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultList = document.getElementById('resultList');
+
+            // 既存のリストをクリア
+            resultList.innerHTML = '';
+
+            // AIによる提案を模倣したロジック
+            resultTitle.innerText = `【AI提案】${time}で巡る、${interest}満喫コース`;
+            
+            let routes = [];
+            if (interest === '歴史') {
+                routes = [
+                    '9:00 - 岡豊城跡（スマホでWebVR復元映像を見ながら散策）',
+                    '11:00 - 高知県立歴史民俗資料館',
+                    '12:30 - [リアルタイム店舗情報から抽出] 近くの海鮮食堂で昼食（クーポン利用）'
+                ];
+            } else if (interest === 'グルメ') {
+                routes = [
+                    '10:00 - 道の駅 南国風良里で特産品チェック',
+                    '12:00 - [お店発信情報] 本日限定メニューのあるカフェでランチ',
+                    '14:00 - フルーツ農園で収穫体験＆試食'
+                ];
+            } else {
+                routes = [
+                    '10:00 - 市内工場バーチャル見学施設',
+                    '13:00 - 伝統工芸品作り体験',
+                    '15:00 - オンラインショップと連携した直売所でお土産購入'
+                ];
+            }
+
+            // リストアイテムを生成
+            routes.forEach(route => {
+                let li = document.createElement('li');
+                li.innerText = route;
+                li.style.marginBottom = '10px';
+                resultList.appendChild(li);
+            });
+
+            // 結果エリアを表示
+            resultArea.style.display = 'block';
+        }
+
+        // AI音声ガイドの切り替え
+        let isPlaying = false;
+        function toggleVRGuide() {
+            isPlaying = !isPlaying;
+            if (isPlaying) {
+                alert('AI音声ガイドを開始します。（※実際のブラウザ音声合成APIやAI生成音声をここで再生します）');
+            } else {
+                alert('AI音声ガイドを停止しました。');
+            }
+        }
+    </script>
+</body>
+</html>
